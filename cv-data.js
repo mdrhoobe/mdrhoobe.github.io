@@ -9,7 +9,7 @@ window.CV_PROFILE = Object.freeze({
   github: 'github.com/mdrhoobe',
   linkedin: 'linkedin.com/in/mohammed-salih-3110bb1a8',
   outputName: 'Mohammed_Ridha_Mansour_Salih_CV_EN.pdf',
-  summary: 'IT professional with hands-on experience in technical support, networking, communications systems, and UAV operations. Develops reproducible Python and OSINT projects for defensive cybersecurity research, with an interest in graduate study in cybersecurity and artificial intelligence.',
+  summary: 'IT professional with hands-on experience in technical support, networking, communications systems, and UAV operations. Develops reproducible Python and OSINT projects for defensive cybersecurity research. Passive Domain OSINT uses RDAP, DNS and certificate transparency metadata and passed 60 automated tests on 4 December 2026. Interested in graduate study in cybersecurity and artificial intelligence.',
   education: [
     {
       title: 'B.Sc. Information Technology (Programming)',
@@ -108,7 +108,8 @@ window.CV_PROFILE = Object.freeze({
   skills: [
     ['Frontend', 'React, HTML5, CSS3, JavaScript'],
     ['Backend', 'Node.js, REST APIs'],
-    ['Database', 'MongoDB, MySQL'],
+    ['Database', 'MongoDB, MySQL, PostgreSQL'],
+    ['Development tools', 'Git, GitHub, Docker, pytest'],
     ['OSINT', 'Python, public-source domain research, intelligence methodology'],
     ['UAV', 'DJI Phantom, Mavic and Matrice operations; GNSS / RTK'],
     ['Network', 'Setup, configuration and troubleshooting'],
