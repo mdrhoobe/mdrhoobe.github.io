@@ -66,6 +66,14 @@ README.md        This documentation
 - Stress test extended a job with many extra bullets: the result became **two A4 pages**. Page two content began below the header, not on top of it.
 - Test did not validate every possible browser or future CV edit; verify after major content changes.
 
+## Selected project
+
+[Passive Domain OSINT](https://github.com/mdrhoobe/passive-domain-osint) — defensive Python/Streamlit research on public domain metadata. The local checkout at `274faf5` passed 60 automated tests on 4 December 2026 using Python 3.13.14. See that repository for methodology, reproducibility instructions and limitations.
+
+## Content update (2026-12-04)
+
+The Arabic CV was aligned with the published English CV's employment history and 2026 credentials. The English CV now includes verified project evidence and development tools. The earlier browser/PDF verification above is historical; the revised CV still requires fresh browser and print-layout checks.
+
 ## Scholarship portfolio guidance
 
 Add only documented projects that you can defend in an interview. A strong project repository includes a problem statement, research method, reproduction steps, evaluation, realistic results, limitations and a security/ethics note where necessary. Scholarship submissions should also include the requested academic records through official portals, not inside this public repository.
