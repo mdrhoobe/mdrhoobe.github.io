@@ -92,8 +92,6 @@
     this.text(page, p.subtitle, 36, 50, 10, false, COLOR.accent);
     this.text(page, p.location + '   |   ' + p.phone + '   |   ' + p.email, 36, 70, 8.4, false, [0.84, 0.87, 0.86]);
     this.text(page, p.github + '   |   ' + p.linkedin, 36, 88, 8.4, false, [0.84, 0.87, 0.86]);
-    this.stroke(page, 36, HEIGHT-29, WIDTH-36, HEIGHT-29, COLOR.border, 0.5);
-    this.text(page, 'Curriculum Vitae  |  ' + pageNumber + ' / TOTAL', WIDTH-124, HEIGHT-25, 7, false, COLOR.muted);
     page.links.push({url: 'https://' + p.github, x: 36, y: 88, w: 137, h: 13});
     page.links.push({url: 'https://' + p.linkedin, x: 182, y: 88, w: 290, h: 13});
   };
@@ -198,8 +196,7 @@
       ' /Creator (Client-side Portfolio CV Generator) >>');
     var kids = [];
     document.pages.forEach(function (page, i) {
-      // The page count is inserted only into this page's footer content.
-      var ops = page.ops.join('\n').replace('' + (i+1) + ' / TOTAL', '' + (i+1) + ' / ' + document.pages.length);
+      var ops = page.ops.join('\n');
       var stream = add('<< /Length ' + ops.length + ' >>\nstream\n' + ops + '\nendstream');
       var linkRefs = page.links.map(function (l) {
         var x1 = n(l.x), y1 = n(HEIGHT-l.y-l.h), x2 = n(l.x+l.w), y2 = n(HEIGHT-l.y);
@@ -240,7 +237,6 @@
     this.text(page, 'https://' + p.linkedin, x, 104, 9.5, false, COLOR.ink);
     page.links.push({url:'https://' + p.github, x:x, y:90, w:tw('https://' + p.github,9.5,false), h:12});
     page.links.push({url:'https://' + p.linkedin, x:x, y:104, w:tw('https://' + p.linkedin,9.5,false), h:12});
-    this.text(page, 'Curriculum Vitae | ' + pageNumber + ' / TOTAL', WIDTH-142, HEIGHT-25, 8, false, COLOR.mid);
   };
   AtsDocument.prototype.block = function (rows, after) {
     var self = this, cur = this.current.main, x = 40, width = WIDTH-80;
