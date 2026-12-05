@@ -113,7 +113,7 @@
     this.rect(page, x, cur.y, 3, 11, COLOR.accent);
     this.text(page, plain(label).toUpperCase(), x + 10, cur.y-1, side ? 9 : 10, true);
     this.stroke(page, x+10, cur.y+16, x+width, cur.y+16, COLOR.border, 0.55);
-    cur.y += 28;
+    cur.y += 24;
   };
   Document.prototype.paragraph = function (col, text, style, after) {
     var cur = this.current[col], side = col === 'side';
@@ -153,8 +153,8 @@
     this.paragraph('main', job.title, 'title', 2);
     this.paragraph('main', job.company + '  |  ' + job.dates, 'muted', 6);
     var self = this;
-    job.points.forEach(function (v) { self.bullet('main', v, 4.4); });
-    this.current.main.y += 10;
+    job.points.forEach(function (v) { self.bullet('main', v, 2.5); });
+    this.current.main.y += 7;
   };
   Document.prototype.populate = function () {
     var p = this.profile, self = this;
@@ -162,14 +162,15 @@
     p.education.forEach(function (v) {
       self.paragraph('side', v.title, 'sideTitle', 2);
       self.paragraph('side', v.institution, 'sideMuted', 2);
-      self.paragraph('side', v.date, 'sideMuted', 9);
+      self.paragraph('side', v.date, 'sideMuted', 6);
     });
     this.heading('side', 'Courses & certifications');
     p.certifications.forEach(function (v) {
       self.paragraph('side', v.title, 'sideTitle', 2);
       self.paragraph('side', v.institution + (v.title === 'Full Stack Developer' ? '  |  ' + v.date : ''), 'sideMuted', 2);
       if (v.title !== 'Full Stack Developer') self.paragraph('side', v.date, 'sideMuted', 4);
-      v.points.forEach(function (b) { self.bullet('side', b, 4); });
+      // Keep credential titles, issuers and dates; omit repetitive course descriptions.
+      if (v.title.indexOf('FAA TRUST') === 0) self.paragraph('side', 'Recreational test only; not Part 107.', 'sideMuted', 2);
       self.current.side.y += 4;
     });
     this.heading('side', 'Languages & interests');
@@ -178,11 +179,11 @@
     this.paragraph('side', p.interests.join('  |  '), 'sideMuted', 2);
 
     this.heading('main', 'Professional profile');
-    this.paragraph('main', p.summary, 'body', 14);
+    this.paragraph('main', p.summary, 'body', 10);
     this.heading('main', 'Professional experience');
     p.experience.forEach(function (v) { self.job(v); });
     this.heading('main', 'Technical skills');
-    p.skills.forEach(function (pair) { self.paragraph('main', pair[0] + ':  ' + pair[1], 'muted', 1.4); });
+    p.skills.forEach(function (pair) { self.paragraph('main', pair[0] + ':  ' + pair[1], 'muted', 0.8); });
   };
   function pdfBytes(document) {
     var objects = [null];
