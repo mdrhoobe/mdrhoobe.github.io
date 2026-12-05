@@ -261,8 +261,8 @@
     cur.y += after||0;
   };
   AtsDocument.prototype.section = function (name) {
-    this.room('main', 60);
-    this.block([[name.toUpperCase(),11,true]], 3);
+    this.room('main', 44);
+    this.block([[name.toUpperCase(),11,true]], 2);
   };
   AtsDocument.prototype.populate = function () {
     var self=this, p=this.profile;
@@ -270,24 +270,27 @@
     this.block([['IT professional with experience in technical support, network infrastructure and communications systems. Develops Python and OSINT projects for defensive cybersecurity, with an emphasis on automated testing, documentation and responsible use.']], 9);
     this.section('Technical Skills');
     var relevant=p.skills.filter(function (pair) { return pair[0]!=='UAV' && pair[0]!=='Soft skills'; });
-    this.block(relevant.map(function (pair) { return [pair[0]+': '+pair[1]]; }), 9);
+    var skills = relevant.map(function (pair) { return pair[0]+': '+pair[1]; });
+    var skillRows = [];
+    for (var i=0; i<skills.length; i+=2) skillRows.push([skills.slice(i,i+2).join(' | ')]);
+    this.block(skillRows, 6);
     this.section('Professional Experience');
     p.experience.forEach(function (job) {
       var rows=[[job.title,10.5,true],[job.company+' | '+job.dates,9.5,false]];
-      var points=job.title.indexOf('UAV')===0 ? job.points.slice(1) : job.points;
+      var points=job.title.indexOf('UAV')===0 ? job.points.slice(1) : job.points.filter(function (v,i) { return i!==1; });
       points.forEach(function (v) { rows.push(['- '+v]); });
-      self.block(rows,7);
+      self.block(rows,5);
     });
     this.section('Education');
-    p.education.forEach(function (v) { self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],5); });
+    p.education.forEach(function (v) { self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],3); });
     this.section('Selected Project');
-    this.block([['Passive Domain OSINT',10.5,true],['Python, Streamlit, RDAP, DNS and certificate transparency metadata.'],['60 automated tests passed on 4 December 2026 (Python 3.13.14).'],['https://github.com/mdrhoobe/passive-domain-osint']],8);
+    this.block([['Passive Domain OSINT',10.5,true],['Python, Streamlit, RDAP, DNS and certificate transparency metadata.'],['60 automated tests passed on 4 December 2026 (Python 3.13.14).'],['https://github.com/mdrhoobe/passive-domain-osint']],5);
     this.section('Training and Certifications');
     p.certifications.filter(function(v) { return /OSINT|Full Stack|English Language/.test(v.title); }).forEach(function(v) {
-      self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],5);
+      self.block([[v.title+' | '+v.institution+' | '+v.date]],3);
     });
     this.section('Languages');
-    this.block(p.languages.map(function(v) { return [v]; }),0);
+    this.block([[p.languages.join(' | ')]],0);
   };
   function buildATS(profile) {
     if (!profile || !profile.name || !profile.education || !profile.experience) throw Error('Incomplete CV data');
