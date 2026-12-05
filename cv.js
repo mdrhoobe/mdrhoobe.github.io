@@ -64,8 +64,7 @@
     item({code:'ar', label:'العربية', note:'Open printable CV'}, false, false);
     group('Academic CV 2027', false);
     var academic = [
-      {code:'pdf', label:'Academic CV (PDF)', path:'assets/cv/Academic_CV_2027.pdf'},
-      {code:'docx', label:'Academic CV (Word)', path:'assets/cv/Academic_CV_2027.docx'}
+      {code:'pdf', label:'Academic CV (PDF)', path:'assets/cv/Academic_CV_2027.pdf'}
     ];
     academic.forEach(function (entry) {
       entry.button = item({code:entry.code, label:entry.label, note:'Checking...'}, true, false);
