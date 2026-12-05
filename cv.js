@@ -1,4 +1,4 @@
-/* Language chooser for dynamically generated English PDF and printable Arabic CV. */
+/* CV chooser: generated English PDF, printable Arabic CV, and academic files. */
 (function () {
   'use strict';
   function init() {
@@ -25,7 +25,7 @@
     trigger.setAttribute('aria-haspopup', 'menu');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'cv-language-menu');
-    trigger.setAttribute('aria-label', 'Choose CV language');
+    trigger.setAttribute('aria-label', 'Choose CV version or format');
     trigger.innerHTML = '<span class="cv-lang-selected-code">EN</span>' +
       '<svg class="cv-lang-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">' +
       '<path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -35,7 +35,7 @@
     menu.id = 'cv-language-menu';
     menu.className = 'cv-lang-menu';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', 'CV language');
+    menu.setAttribute('aria-label', 'CV downloads');
 
     function group(text, dim) {
       var g = document.createElement('div');
@@ -57,10 +57,39 @@
         '<span class="cv-menu-label' + (disabled ? ' cv-menu-label--dim' : '') + '">' + data.label + '</span>' +
         '<span class="cv-menu-note">' + data.note + '</span>';
       menu.appendChild(b);
+      return b;
     }
-    group('Available', false);
+    group('Professional CV', false);
     item({code:'en', label:'English', note:'Generate PDF'}, false, true);
     item({code:'ar', label:'العربية', note:'Open printable CV'}, false, false);
+    group('Academic CV 2027', false);
+    var academic = [
+      {code:'pdf', label:'Academic CV', path:'assets/cv/Academic_CV_2027.pdf'},
+      {code:'docx', label:'Academic CV', path:'assets/cv/Academic_CV_2027.docx'}
+    ];
+    academic.forEach(function (entry) {
+      entry.button = item({code:entry.code, label:entry.label, note:'Checking...'}, true, false);
+    });
+    function checkAcademicFiles() {
+      academic.forEach(function (entry) {
+        if (entry.checking || !entry.button.disabled) return;
+        entry.checking = true;
+        fetch(entry.path, {method:'HEAD', cache:'no-store'}).then(function (response) {
+          var type = response.headers.get('Content-Type') || '';
+          if (!response.ok || /text\/html/i.test(type)) throw Error('File unavailable');
+          entry.button.disabled = false;
+          entry.button.classList.remove('cv-menu-item--disabled');
+          entry.button.querySelector('.cv-menu-flag').classList.remove('cv-menu-flag--dim');
+          entry.button.querySelector('.cv-menu-label').classList.remove('cv-menu-label--dim');
+          entry.button.querySelector('.cv-menu-note').textContent = 'Download';
+        }).catch(function () {
+          entry.button.querySelector('.cv-menu-note').textContent = 'Unavailable';
+        }).finally(function () {
+          entry.checking = false;
+          if (isOpen) positionMenu();
+        });
+      });
+    }
     group('Unavailable', true);
     [
       {code:'ko',label:'한국어',note:'Not translated'},
@@ -70,6 +99,7 @@
     wrapper.appendChild(menu);
 
     var isOpen = false;
+    checkAcademicFiles();
     function availableItems() {
       return Array.prototype.slice.call(menu.querySelectorAll('.cv-menu-item:not([disabled])'));
     }
@@ -84,6 +114,7 @@
       trigger.classList.add('open');
       trigger.setAttribute('aria-expanded', 'true');
       positionMenu();
+      checkAcademicFiles();
       if (focusFirst) availableItems()[0].focus();
     }
     function closeMenu(returnFocus) {
@@ -125,6 +156,16 @@
         window.open('cv-ar.html', '_blank', 'noopener,noreferrer');
       } else if (b.dataset.lang === 'en') {
         cvLink.click();
+      } else {
+        var file = academic.find(function (entry) { return entry.code === b.dataset.lang; });
+        if (file) {
+          var a = document.createElement('a');
+          a.href = file.path;
+          a.download = file.path.split('/').pop();
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
       }
       closeMenu(false);
     });
