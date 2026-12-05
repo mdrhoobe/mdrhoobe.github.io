@@ -229,14 +229,25 @@
   AtsDocument.prototype = Object.create(Document.prototype);
   AtsDocument.prototype.constructor = AtsDocument;
   AtsDocument.prototype.decorations = function (page, pageNumber) {
-    var p = this.profile, x = 40;
-    this.text(page, p.name, x, 30, 19, true, COLOR.ink);
-    this.text(page, 'IT Support | Networking | Cybersecurity | Python', x, 56, 11, true, COLOR.ink);
-    this.text(page, p.location + ' | ' + p.phone + ' | ' + p.email, x, 75, 9.5, false, COLOR.ink);
-    this.text(page, 'https://' + p.github, x, 90, 9.5, false, COLOR.ink);
-    this.text(page, 'https://' + p.linkedin, x, 104, 9.5, false, COLOR.ink);
-    page.links.push({url:'https://' + p.github, x:x, y:90, w:tw('https://' + p.github,9.5,false), h:12});
-    page.links.push({url:'https://' + p.linkedin, x:x, y:104, w:tw('https://' + p.linkedin,9.5,false), h:12});
+    var p = this.profile, self = this, navy = [0.10, 0.20, 0.31];
+    function centered(value, y, size, bold, color) {
+      var width = tw(value, size, bold);
+      var x = Math.max(40, (WIDTH-width)/2);
+      self.text(page, value, x, y, size, bold, color);
+      return {x:x,w:width};
+    }
+    centered(p.name, 27, 21, true, navy);
+    centered('IT Support | Networking | Cybersecurity | Python', 55, 11, true, COLOR.ink);
+    centered(p.location + ' | ' + p.phone + ' | ' + p.email, 73, 9.5, false, COLOR.mid);
+    var urls = ['https://' + p.github, 'https://mdrhoobe.github.io/'];
+    var line = urls.join('  |  ');
+    var first = centered(line, 88, 9.5, false, COLOR.ink);
+    page.links.push({url:urls[0], x:first.x, y:88, w:tw(urls[0],9.5,false), h:12});
+    page.links.push({url:urls[1], x:first.x+tw(urls[0]+'  |  ',9.5,false), y:88, w:tw(urls[1],9.5,false), h:12});
+    var linkedin = 'https://' + p.linkedin;
+    var second = centered(linkedin, 103, 9.5, false, COLOR.ink);
+    page.links.push({url:linkedin, x:second.x, y:103, w:second.w, h:12});
+    this.stroke(page, 40, 121, WIDTH-40, 121, navy, 0.75);
   };
   AtsDocument.prototype.block = function (rows, after) {
     var self = this, cur = this.current.main, x = 40, width = WIDTH-80;
@@ -257,8 +268,11 @@
     cur.y += after||0;
   };
   AtsDocument.prototype.section = function (name) {
-    this.room('main', 44);
-    this.block([[name.toUpperCase(),11,true]], 2);
+    var page = this.room('main', 47), cur = this.current.main;
+    var navy = [0.10, 0.20, 0.31];
+    this.text(page, name.toUpperCase(), 40, cur.y, 11, true, navy);
+    this.stroke(page, 40, cur.y+13.5, WIDTH-40, cur.y+13.5, navy, 0.35);
+    cur.y += 19;
   };
   AtsDocument.prototype.populate = function () {
     var self=this, p=this.profile;
