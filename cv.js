@@ -69,6 +69,7 @@
     ];
     academic.forEach(function (entry) {
       entry.button = item({code:entry.code, label:entry.label, note:'Checking...'}, true, false);
+      entry.button.querySelector('.cv-menu-flag').style.display = 'none';
     });
     function checkAcademicFiles() {
       academic.forEach(function (entry) {
