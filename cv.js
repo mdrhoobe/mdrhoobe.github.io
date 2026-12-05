@@ -26,7 +26,7 @@
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'cv-language-menu');
     trigger.setAttribute('aria-label', 'Choose CV version or format');
-    trigger.innerHTML = '<span class="cv-lang-selected-code">EN</span>' +
+    trigger.innerHTML = '<span class="cv-lang-selected-code">CV</span>' +
       '<svg class="cv-lang-arrow" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">' +
       '<path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     wrapper.appendChild(trigger);
@@ -64,8 +64,8 @@
     item({code:'ar', label:'العربية', note:'Open printable CV'}, false, false);
     group('Academic CV 2027', false);
     var academic = [
-      {code:'pdf', label:'Academic CV', path:'assets/cv/Academic_CV_2027.pdf'},
-      {code:'docx', label:'Academic CV', path:'assets/cv/Academic_CV_2027.docx'}
+      {code:'pdf', label:'Academic CV (PDF)', path:'assets/cv/Academic_CV_2027.pdf'},
+      {code:'docx', label:'Academic CV (Word)', path:'assets/cv/Academic_CV_2027.docx'}
     ];
     academic.forEach(function (entry) {
       entry.button = item({code:entry.code, label:entry.label, note:'Checking...'}, true, false);
