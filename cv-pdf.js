@@ -225,23 +225,94 @@
       ' 0 R >>\nstartxref\n' + startXref + '\n%%EOF\n';
     return new TextEncoder().encode(bytes);
   }
+  // ATS variant: single reading column, standard headings and shared profile data.
+  function AtsDocument(profile) {
+    Document.call(this, profile);
+  }
+  AtsDocument.prototype = Object.create(Document.prototype);
+  AtsDocument.prototype.constructor = AtsDocument;
+  AtsDocument.prototype.decorations = function (page, pageNumber) {
+    var p = this.profile, x = 40;
+    this.text(page, p.name, x, 30, 19, true, COLOR.ink);
+    this.text(page, 'IT Support | Networking | Cybersecurity | Python', x, 56, 11, true, COLOR.ink);
+    this.text(page, p.location + ' | ' + p.phone + ' | ' + p.email, x, 75, 9.5, false, COLOR.ink);
+    this.text(page, 'https://' + p.github, x, 90, 9.5, false, COLOR.ink);
+    this.text(page, 'https://' + p.linkedin, x, 104, 9.5, false, COLOR.ink);
+    page.links.push({url:'https://' + p.github, x:x, y:90, w:tw('https://' + p.github,9.5,false), h:12});
+    page.links.push({url:'https://' + p.linkedin, x:x, y:104, w:tw('https://' + p.linkedin,9.5,false), h:12});
+    this.text(page, 'Curriculum Vitae | ' + pageNumber + ' / TOTAL', WIDTH-142, HEIGHT-25, 8, false, COLOR.mid);
+  };
+  AtsDocument.prototype.block = function (rows, after) {
+    var self = this, cur = this.current.main, x = 40, width = WIDTH-80;
+    var blocks = rows.map(function (row) {
+      var size = row[1] || 10, bold = !!row[2];
+      return {lines:wrap(row[0], width, size, bold), size:size, bold:bold, leading:size+3};
+    });
+    var height = blocks.reduce(function (sum, b) { return sum+b.lines.length*b.leading; }, 0)+(after||0);
+    // Keep normal job/credential blocks together; exceptionally long blocks may flow.
+    if (height <= HEIGHT-BOTTOM-TOP) this.room('main', height);
+    blocks.forEach(function (b) {
+      b.lines.forEach(function (line) {
+        var page = self.room('main', b.leading);
+        self.text(page, line, x, cur.y, b.size, b.bold, COLOR.ink);
+        cur.y += b.leading;
+      });
+    });
+    cur.y += after||0;
+  };
+  AtsDocument.prototype.section = function (name) {
+    this.room('main', 60);
+    this.block([[name.toUpperCase(),11,true]], 3);
+  };
+  AtsDocument.prototype.populate = function () {
+    var self=this, p=this.profile;
+    this.section('Professional Summary');
+    this.block([['IT professional with experience in technical support, network infrastructure and communications systems. Develops Python and OSINT projects for defensive cybersecurity, with an emphasis on automated testing, documentation and responsible use.']], 9);
+    this.section('Technical Skills');
+    var relevant=p.skills.filter(function (pair) { return pair[0]!=='UAV' && pair[0]!=='Soft skills'; });
+    this.block(relevant.map(function (pair) { return [pair[0]+': '+pair[1]]; }), 9);
+    this.section('Professional Experience');
+    p.experience.forEach(function (job) {
+      var rows=[[job.title,10.5,true],[job.company+' | '+job.dates,9.5,false]];
+      var points=job.title.indexOf('UAV')===0 ? job.points.slice(1) : job.points;
+      points.forEach(function (v) { rows.push(['- '+v]); });
+      self.block(rows,7);
+    });
+    this.section('Education');
+    p.education.forEach(function (v) { self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],5); });
+    this.section('Selected Project');
+    this.block([['Passive Domain OSINT',10.5,true],['Python, Streamlit, RDAP, DNS and certificate transparency metadata.'],['60 automated tests passed on 4 December 2026 (Python 3.13.14).'],['https://github.com/mdrhoobe/passive-domain-osint']],8);
+    this.section('Training and Certifications');
+    p.certifications.filter(function(v) { return /OSINT|Full Stack|English Language/.test(v.title); }).forEach(function(v) {
+      self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],5);
+    });
+    this.section('Languages');
+    this.block(p.languages.map(function(v) { return [v]; }),0);
+  };
+  function buildATS(profile) {
+    if (!profile || !profile.name || !profile.education || !profile.experience) throw Error('Incomplete CV data');
+    var doc = new AtsDocument(profile);
+    doc.populate();
+    return pdfBytes(doc);
+  }
   function build(profile) {
     if (!profile || !profile.name || !profile.education || !profile.experience) throw Error('Incomplete CV data');
     var doc = new Document(profile);
     doc.populate();
     return pdfBytes(doc);
   }
-  function download(profile) {
-    var bytes = build(profile);
+  function download(profile, format) {
+    var ats = format === 'ats';
+    var bytes = ats ? buildATS(profile) : build(profile);
     var objectUrl = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
     var a = document.createElement('a');
     a.href = objectUrl;
-    a.download = profile.outputName || 'Curriculum_Vitae.pdf';
+    a.download = ats ? 'Mohammed_Ridha_Mansour_Salih_ATS_CV.pdf' : (profile.outputName || 'Curriculum_Vitae.pdf');
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 60000);
     return bytes.length;
   }
-  global.CvPdfGenerator = {build:build, download:download};
+  global.CvPdfGenerator = {build:build, buildATS:buildATS, download:download};
 })(window);
