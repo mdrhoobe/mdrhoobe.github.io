@@ -237,7 +237,7 @@
       return {x:x,w:width};
     }
     centered(p.name, 27, 21, true, navy);
-    centered('IT Support | Networking | Cybersecurity | Python', 55, 11, true, COLOR.ink);
+    centered(this.headingSubtitle || 'IT Support | Networking | Cybersecurity | Python', 55, 11, true, COLOR.ink);
     centered(p.location + ' | ' + p.phone + ' | ' + p.email, 73, 9.5, false, COLOR.mid);
     var urls = ['https://' + p.github, 'https://mdrhoobe.github.io/'];
     var line = urls.join('  |  ');
@@ -308,6 +308,50 @@
     doc.populate();
     return pdfBytes(doc);
   }
+  // Civilian UAV variant: existing qualifications, safety credentials and civil applications.
+  function CivilUavDocument(profile) {
+    AtsDocument.call(this, profile);
+  }
+  CivilUavDocument.prototype = Object.create(AtsDocument.prototype);
+  CivilUavDocument.prototype.constructor = CivilUavDocument;
+  CivilUavDocument.prototype.headingSubtitle = 'Civil UAV Operations | Search and Rescue | Technical Support';
+  CivilUavDocument.prototype.populate = function () {
+    var p=this.profile, self=this;
+    this.section('Professional Summary');
+    this.block([['UAV operations and IT support professional with experience in search and rescue, agricultural UAV platforms and equipment support. Background in information technology, networks and technical troubleshooting.']],8);
+    this.section('Aviation Training and Credentials');
+    p.certifications.filter(function(v) { return /FAA TRUST|EASA Open Category|UK CAA Flyer ID/.test(v.title); }).forEach(function(v) {
+      var rows=[[v.title,10.5,true],[v.institution+' | '+v.date,9.5,false]];
+      if (v.title.indexOf('FAA TRUST')===0) rows.push(['Recreational safety test only; not a Part 107 certificate.',9.5,false]);
+      self.block(rows,4);
+    });
+    this.section('Professional Experience');
+    p.experience.forEach(function(job) {
+      var rows=[[job.title,10.5,true],[job.company+' | '+job.dates,9.5,false]];
+      if (job.title.indexOf('UAV')===0) {
+        rows.push(['- Experience in search and rescue using DJI Phantom, Mavic and Matrice platforms.']);
+        rows.push(['- Experience with agricultural UAV platforms and equipment checks.']);
+      } else {
+        rows.push(['- '+job.points[0]]);
+      }
+      self.block(rows,5);
+    });
+    this.section('Technical Skills');
+    this.block([['DJI Phantom, Mavic and Matrice platforms; agricultural UAV experience.'],['IT support, equipment troubleshooting, network configuration and Linux.']],6);
+    this.section('Education');
+    p.education.forEach(function(v) { self.block([[v.title,10.5,true],[v.institution+' | '+v.date]],3); });
+    this.section('Languages and Additional Training');
+    this.block([[p.languages.join(' | ')]],2);
+    p.certifications.filter(function(v) { return /English Language/.test(v.title); }).forEach(function(v) {
+      self.block([[v.title+' | '+v.institution+' | '+v.date]],0);
+    });
+  };
+  function buildCivilUAV(profile) {
+    if (!profile || !profile.name || !profile.education || !profile.experience) throw Error('Incomplete CV data');
+    var doc = new CivilUavDocument(profile);
+    doc.populate();
+    return pdfBytes(doc);
+  }
   function build(profile) {
     if (!profile || !profile.name || !profile.education || !profile.experience) throw Error('Incomplete CV data');
     var doc = new Document(profile);
@@ -316,16 +360,17 @@
   }
   function download(profile, format) {
     var ats = format === 'ats';
-    var bytes = ats ? buildATS(profile) : build(profile);
+    var civil = format === 'civil-uav';
+    var bytes = civil ? buildCivilUAV(profile) : (ats ? buildATS(profile) : build(profile));
     var objectUrl = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
     var a = document.createElement('a');
     a.href = objectUrl;
-    a.download = ats ? 'Mohammed_Ridha_Mansour_Salih_ATS_CV.pdf' : (profile.outputName || 'Curriculum_Vitae.pdf');
+    a.download = civil ? 'Mohammed_Ridha_Mansour_Salih_Civil_UAV_CV.pdf' : (ats ? 'Mohammed_Ridha_Mansour_Salih_ATS_CV.pdf' : (profile.outputName || 'Curriculum_Vitae.pdf'));
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 60000);
     return bytes.length;
   }
-  global.CvPdfGenerator = {build:build, buildATS:buildATS, download:download};
+  global.CvPdfGenerator = {build:build, buildATS:buildATS, buildCivilUAV:buildCivilUAV, download:download};
 })(window);
