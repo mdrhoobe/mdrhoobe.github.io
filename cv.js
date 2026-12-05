@@ -53,7 +53,7 @@
       b.setAttribute('role', 'menuitem');
       b.setAttribute('tabindex', '-1');
       b.innerHTML =
-        '<span class="cv-menu-flag' + (disabled ? ' cv-menu-flag--dim' : '') + '">' + data.code.toUpperCase() + '</span>' +
+        '<span class="cv-menu-flag' + (disabled ? ' cv-menu-flag--dim' : '') + '">' + (data.code === 'civil-uav' ? 'UAV' : data.code.toUpperCase()) + '</span>' +
         '<span class="cv-menu-label' + (disabled ? ' cv-menu-label--dim' : '') + '">' + data.label + '</span>' +
         '<span class="cv-menu-note">' + data.note + '</span>';
       menu.appendChild(b);
@@ -63,6 +63,7 @@
     item({code:'en', label:'English', note:'Generate PDF'}, false, true);
     item({code:'ar', label:'العربية', note:'Open printable CV'}, false, false);
     item({code:'ats', label:'ATS Professional CV', note:'Generate PDF'}, false, false);
+    item({code:'civil-uav', label:'Civil UAV CV', note:'Generate PDF'}, false, false);
     group('Academic CV 2027', false);
     var academic = [
       {code:'pdf', label:'Academic CV', path:'assets/cv/Academic_CV_2027.pdf'}
@@ -159,6 +160,8 @@
         cvLink.click();
       } else if (b.dataset.lang === 'ats') {
         generate('ats');
+      } else if (b.dataset.lang === 'civil-uav') {
+        generate('civil-uav');
       } else {
         var file = academic.find(function (entry) { return entry.code === b.dataset.lang; });
         if (file) {
