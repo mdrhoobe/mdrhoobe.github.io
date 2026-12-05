@@ -4,16 +4,16 @@
   function init() {
     var cvLink = document.getElementById('cv-download-btn');
     if (!cvLink) return;
-    function generate() {
+    function generate(format) {
       try {
         if (!window.CvPdfGenerator || !window.CV_PROFILE) throw Error('PDF generator scripts not loaded');
-        window.CvPdfGenerator.download(window.CV_PROFILE);
+        window.CvPdfGenerator.download(window.CV_PROFILE, format);
       } catch (err) {
         console.error('CV PDF generation failed:', err);
         window.alert('Could not generate the PDF. Please refresh the page and try again.');
       }
     }
-    cvLink.addEventListener('click', generate);
+    cvLink.addEventListener('click', function () { generate(); });
     var wrapper = document.createElement('div');
     wrapper.className = 'cv-btn-wrapper';
     cvLink.parentNode.insertBefore(wrapper, cvLink);
@@ -62,6 +62,7 @@
     group('Professional CV', false);
     item({code:'en', label:'English', note:'Generate PDF'}, false, true);
     item({code:'ar', label:'العربية', note:'Open printable CV'}, false, false);
+    item({code:'ats', label:'ATS Professional CV', note:'Generate PDF'}, false, false);
     group('Academic CV 2027', false);
     var academic = [
       {code:'pdf', label:'Academic CV (PDF)', path:'assets/cv/Academic_CV_2027.pdf'}
@@ -155,6 +156,8 @@
         window.open('cv-ar.html', '_blank', 'noopener,noreferrer');
       } else if (b.dataset.lang === 'en') {
         cvLink.click();
+      } else if (b.dataset.lang === 'ats') {
+        generate('ats');
       } else {
         var file = academic.find(function (entry) { return entry.code === b.dataset.lang; });
         if (file) {
